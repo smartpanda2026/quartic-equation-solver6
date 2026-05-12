@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quartic Equation Solver & Grapher - Free Online</title>
+    <meta name="description" content="Solve quartic equations online with graph. Visualize ax⁴ + bx³ + cx² + dx + e = 0 and find all roots.">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 { font-size: clamp(1.8em, 3vw, 2.5em); margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.1em; opacity: 0.95; }
+        
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        .main-card {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.25);
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+        
+        @media (max-width: 1000px) {
+            .content { grid-template-columns: 1fr; }
+        }
+        
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .input-grid { display: grid; gap: 15px; margin-bottom: 20px; }
+        
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        .input-field { display: flex; flex-direction: column; }
+        
+        .input-field label {
+            margin-bottom: 6px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .input-field input {
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+        
+        .input-field input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(102,126,234,0.1);
+        }
+        
+        .button-group { display: flex; gap: 12px; margin-bottom: 20px; }
+        
+        button {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        
+        button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        
+        .btn-solve {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex: 3;
+        }
+        
+        .btn-clear { background: #f5f5f5; color: #666; flex: 1; }
+        
+        .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+        
+        .preset-btn {
+            padding: 10px;
+            background: #e3f2fd;
+            color: #1976d2;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+            border: 1px solid #bbdefb;
+        }
+        
+        .result-box {
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            display: none;
+            animation: slideDown 0.4s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-box.show { display: block; }
+        .result-box.real { background: #e8f5e9; border: 2px solid #c8e6c9; }
+        .result-box.mixed { background: #fff3e0; border: 2px solid #ffe0b2; }
+        .result-box.complex { background: #e3f2fd; border: 2px solid #bbdefb; }
+        
+        .nature { text-align: center; font-weight: 700; margin-bottom: 10px; color: #333; }
+        
+        .root-item {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin: 8px 0;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .root-real { border-left: 5px solid #4caf50; color: #2e7d32; }
+        .root-complex { border-left: 5px solid #2196f3; color: #1565c0; }
+        
+        canvas {
+            width: 100%;
+            max-width: 700px;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            background: white;
+            cursor: crosshair;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85em;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .legend-color { width: 30px; height: 4px; border-radius: 2px; }
+        .legend-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        
+        .error-box {
+            background: #ffebee;
+            border-left: 5px solid #f44336;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .error-box.show { display: block; }
+        
+        .footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            opacity: 0.85;
+        }
+        
+        .tooltip {
+            position: fixed;
+            background: rgba(0,0,0,0.85);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔢 Quartic Equation Solver & Grapher</h1>
+        <p>Solve <strong>ax⁴ + bx³ + cx² + dx + e = 0</strong> with interactive graph</p>
+    </div>
+    
+    <div class="container">
+        <div class="main-card">
+            <div class="content">
+                <div>
+                    <div class="section-title">📝 Enter Coefficients</div>
+                    
+                    <div class="input-grid">
+                        <div class="input-row">
+                            <div class="input-field">
+                                <label for="a">a (x⁴)</label>
+                                <input type="number" id="a" value="1" step="any">
+                            </div>
+                            <div class="input-field">
+                                <label for="b">b (x³)</label>
+                                <input type="number" id="b" value="-10" step="any">
+                            </div>
+                        </div>
+                        <div class="input-row">
+                            <div class="input-field">
+                                <label for="c">c (x²)</label>
+                                <input type="number" id="c" value="35" step="any">
+                            </div>
+                            <div class="input-field">
+                                <label for="d">d (x)</label>
+                                <input type="number" id="d" value="-50" step="any">
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="e">e (constant)</label>
+                            <input type="number" id="e" value="24" step="any">
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="btn-solve" onclick="solveAndGraph()">🔍 Solve & Graph</button>
+                        <button class="btn-clear" onclick="clearAll()">🗑️ Clear</button>
+                    </div>
+                    
+                    <div class="presets">
+                        <button class="preset-btn" onclick="loadPreset(1,-10,35,-50,24)">Roots: 1,2,3,4</button>
+                        <button class="preset-btn" onclick="loadPreset(1,0,-5,0,4)">Biquadratic ±1,±2</button>
+                        <button class="preset-btn" onclick="loadPreset(1,0,0,0,-16)">x⁴=16</button>
+                        <button class="preset-btn" onclick="loadPreset(1,2,3,4,5)">All Complex</button>
+                        <button class="preset-btn" onclick="loadPreset(4,-4,-23,12,36)">4x⁴-4x³-23x²+12x+36</button>
+                        <button class="preset-btn" onclick="loadPreset(1,-4,6,-4,1)">(x-1)⁴</button>
+                    </div>
+                    
+                    <div id="errorBox" class="error-box"></div>
+                    <div id="resultBox" class="result-box"></div>
+                </div>
+                
+                <div>
+                    <div class="section-title">📈 Interactive Graph</div>
+                    <canvas id="graphCanvas" width="700" height="550"></canvas>
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background:#667eea;"></div>
+                            <span>Quartic Curve f(x)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background:#f44336;"></div>
+                            <span>X-axis (y=0)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:#4caf50;"></div>
+                            <span>Real Roots</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:#ff9800;"></div>
+                            <span>Turning Points</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="tooltip" id="tooltip"></div>
+    
+    <script>
+        function loadPreset(a, b, c, d, e) {
+            document.getElementById('a').value = a;
+            document.getElementById('b').value = b;
+            document.getElementById('c').value = c;
+            document.getElementById('d').value = d;
+            document.getElementById('e').value = e;
+            solveAndGraph();
+        }
+        
+        function solveAndGraph() {
+            const errorBox = document.getElementById('errorBox');
+            const resultBox = document.getElementById('resultBox');
+            
+            errorBox.className = 'error-box';
+            resultBox.className = 'result-box';
+            
+            const a = parseFloat(document.getElementById('a').value);
+            const b = parseFloat(document.getElementById('b').value);
+            const c = parseFloat(document.getElementById('c').value);
+            const d = parseFloat(document.getElementById('d').value);
+            const e = parseFloat(document.getElementById('e').value);
+            
+            if (isNaN(a) || isNaN(b) || isNaN(c) || isNaN(d) || isNaN(e)) {
+                showError('Please enter valid numbers for all coefficients');
+                return;
+            }
+            
+            try {
+                const result = solveQuartic(a, b, c, d, e);
+                displayResult(result);
+                drawGraph(a, b, c, d, e, result);
+            } catch (ex) {
+                showError('Error: ' + ex.message);
+            }
+        }
+        
+        function solveCubic(a, b, c, d) {
+            if (Math.abs(a) < 1e-12) {
+                if (Math.abs(b) < 1e-12) {
+                    return [Math.abs(c) < 1e-12 ? -d : -d/c];
+                }
+                const disc = c*c - 4*b*d;
+                if (disc >= 0) {
+                    const sd = Math.sqrt(disc);
+                    return [(-c+sd)/(2*b), (-c-sd)/(2*b)];
+                }
+                return [];
+            }
+            
+            const p = (3*a*c - b*b)/(3*a*a);
+            const q = (2*b*b*b - 9*a*b*c + 27*a*a*d)/(27*a*a*a);
+            const disc = (q/2)*(q/2) + (p/3)*(p/3)*(p/3);
+            
+            const roots = [];
+            
+            if (Math.abs(disc) < 1e-12) {
+                if (Math.abs(q) < 1e-12) {
+                    roots.push(-b/(3*a));
+                } else {
+                    const u = Math.cbrt(-q/2);
+                    roots.push(2*u - b/(3*a), -u - b/(3*a));
+                }
+            } else if (disc > 0) {
+                const sd = Math.sqrt(disc);
+                const u = Math.cbrt(-q/2 + sd);
+                const v = Math.cbrt(-q/2 - sd);
+                roots.push(u + v - b/(3*a));
+            } else {
+                const r = Math.sqrt(-(p*p*p)/27);
+                const phi = Math.acos(-q/(2*r));
+                for (let k = 0; k < 3; k++) {
+                    roots.push(2*Math.cbrt(r)*Math.cos((phi+2*Math.PI*k)/3) - b/(3*a));
+                }
+            }
+            
+            return roots;
+        }
+        
+        function solveQuartic(a, b, c, d, e) {
+            if (Math.abs(a) < 1e-12) {
+                return { roots: [], realRoots: [], nature: 'Not a quartic (a=0)', type: 'special' };
+            }
+            
+            const bn = b/a, cn = c/a, dn = d/a, en = e/a;
+            const shift = -bn/4;
+            
+            const p = cn - 3*bn*bn/8;
+            const q = dn - bn*cn/2 + bn*bn*bn/8;
+            const r = en - bn*dn/4 + bn*bn*cn/16 - 3*bn*bn*bn*bn/256;
+            
+            const cubicRoots = solveCubic(1, 2*p, p*p-4*r, -q*q);
+            let m = cubicRoots[0] || 1;
+            if (Math.abs(m) < 1e-10) m = 1;
+            
+            const alpha = Math.sqrt(Math.abs(m));
+            const beta = Math.sqrt(Math.abs(m*m/4 - r));
+            
+            const roots = [];
+            
+            // Quadratic 1
+            const b1 = q >= 0 ? alpha : -alpha;
+            const c1 = m/2 + (q >= 0 ? beta : -beta);
+            const disc1 = b1*b1 - 4*c1;
+            
+            if (disc1 >= 0) {
+                const sd = Math.sqrt(disc1);
+                roots.push((-b1+sd)/2 + shift, (-b1-sd)/2 + shift);
+            }
+            
+            // Quadratic 2
+            const b2 = q >= 0 ? -alpha : alpha;
+            const c2 = m/2 - (q >= 0 ? beta : -beta);
+            const disc2 = b2*b2 - 4*c2;
+            
+            if (disc2 >= 0) {
+                const sd = Math.sqrt(disc2);
+                roots.push((-b2+sd)/2 + shift, (-b2-sd)/2 + shift);
+            }
+            
+            const realRoots = roots.filter(r => isFinite(r));
+            realRoots.sort((a,b) => a-b);
+            
+            let nature = '', type = '';
+            if (realRoots.length === 4) { nature = 'Four real roots'; type = 'real'; }
+            else if (realRoots.length === 2) { nature = 'Two real + two complex roots'; type = 'mixed'; }
+            else { nature = 'No real roots (all complex)'; type = 'complex'; }
+            
+            return { roots: realRoots, realRoots, nature, type, shift, p, q, r, m };
+        }
+        
+        function displayResult(result) {
+            const resultBox = document.getElementById('resultBox');
+            let html = '';
+            
+            if (result.nature) {
+                html += `<div class="nature">📊 ${result.nature}</div>`;
+            }
+            
+            if (result.realRoots && result.realRoots.length > 0) {
+                result.realRoots.forEach((root, i) => {
+                    html += `<div class="root-item root-real">✅ x<sub>${i+1}</sub> = ${root.toFixed(10)}</div>`;
+                });
+            } else if (result.type === 'complex') {
+                html += `<div class="root-item root-complex">🔮 All roots are complex</div>`;
+            }
+            
+            if (result.type === 'mixed') {
+                html += `<div class="root-item root-complex">🔮 Two roots are complex conjugates</div>`;
+            }
+            
+            resultBox.className = `result-box ${result.type} show`;
+            resultBox.innerHTML = html;
+        }
+        
+        function drawGraph(a, b, c, d, e, result) {
+            const canvas = document.getElementById('graphCanvas');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.clearRect(0, 0, width, height);
+            ctx.fillStyle = '#fdfdfd';
+            ctx.fillRect(0, 0, width, height);
+            
+            const padding = 70;
+            const graphWidth = width - 2*padding;
+            const graphHeight = height - 2*padding;
+            
+            let xMin, xMax;
+            const realRoots = result.realRoots || [];
+            
+            if (realRoots.length > 0) {
+                const minR = Math.min(...realRoots);
+                const maxR = Math.max(...realRoots);
+                const range = Math.max(maxR - minR, 4);
+                xMin = minR - range*0.6;
+                xMax = maxR + range*0.6;
+            } else {
+                const shift = result.shift || 0;
+                xMin = shift - 5;
+                xMax = shift + 5;
+            }
+            
+            const samples = 500;
+            const points = [];
+            let yMin = Infinity, yMax = -Infinity;
+            
+            for (let i = 0; i <= samples; i++) {
+                const x = xMin + (xMax - xMin)*i/samples;
+                const y = a*x*x*x*x + b*x*x*x + c*x*x + d*x + e;
+                if (isFinite(y)) {
+                    points.push({x, y});
+                    yMin = Math.min(yMin, y);
+                    yMax = Math.max(yMax, y);
+                }
+            }
+            
+            const yRange = yMax - yMin || 2;
+            yMin -= yRange*0.2;
+            yMax += yRange*0.2;
+            if (yMin > 0) yMin = -1;
+            if (yMax < 0) yMax = 1;
+            
+            const scaleX = x => padding + ((x-xMin)/(xMax-xMin))*graphWidth;
+            const scaleY = y => padding + ((yMax-y)/(yMax-yMin))*graphHeight;
+            
+            // Grid
+            ctx.strokeStyle = '#e5e5e5';
+            ctx.lineWidth = 0.5;
+            const gs = Math.pow(10, Math.floor(Math.log10(xMax-xMin)))/2;
+            for (let x = Math.floor(xMin/gs)*gs; x <= xMax; x += gs) {
+                ctx.beginPath();
+                ctx.moveTo(scaleX(x), padding);
+                ctx.lineTo(scaleX(x), height-padding);
+                ctx.stroke();
+            }
+            
+            // X-axis
+            if (yMin <= 0 && yMax >= 0) {
+                const y0 = scaleY(0);
+                ctx.strokeStyle = '#f44336';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(padding, y0);
+                ctx.lineTo(width-padding, y0);
+                ctx.stroke();
+                
+                ctx.fillStyle = '#555';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                for (let x = Math.floor(xMin/gs)*gs; x <= xMax; x += gs) {
+                    if (Math.abs(x) < 0.001) continue;
+                    ctx.fillText(Number.isInteger(x)?x:parseFloat(x.toFixed(1)), scaleX(x), y0+18);
+                }
+            }
+            
+            // Y-axis
+            if (xMin <= 0 && xMax >= 0) {
+                const x0 = scaleX(0);
+                ctx.strokeStyle = '#888';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x0, padding);
+                ctx.lineTo(x0, height-padding);
+                ctx.stroke();
+            }
+            
+            // Draw quartic curve
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 3.5;
+            ctx.shadowColor = 'rgba(0,0,0,0.15)';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            for (let i = 0; i < points.length; i++) {
+                const sx = scaleX(points[i].x);
+                const sy = scaleY(points[i].y);
+                if (i === 0) ctx.moveTo(sx, sy);
+                else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            // Draw real roots
+            if (realRoots && realRoots.length > 0) {
+                realRoots.forEach((root, i) => {
+                    if (isFinite(root) && root >= xMin && root <= xMax) {
+                        const rx = scaleX(root);
+                        const ry = scaleY(0);
+                        
+                        ctx.shadowColor = '#4caf50';
+                        ctx.shadowBlur = 25;
+                        ctx.fillStyle = '#4caf50';
+                        ctx.beginPath();
+                        ctx.arc(rx, ry, 8, 0, 2*Math.PI);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = 'white';
+                        ctx.lineWidth = 3;
+                        ctx.stroke();
+                        
+                        ctx.fillStyle = '#1b5e20';
+                        ctx.font = 'bold 12px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(`x${i+1}=${root.toFixed(3)}`, rx, ry - 22);
+                    }
+                });
+            }
+            
+            // Tooltip
+            canvas.onmousemove = function(ev) {
+                const rect = canvas.getBoundingClientRect();
+                const mx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+                if (mx >= padding && mx <= width-padding) {
+                    const xv = xMin + ((mx-padding)/graphWidth)*(xMax-xMin);
+                    const yv = a*xv*xv*xv*xv + b*xv*xv*xv + c*xv*xv + d*xv + e;
+                    const tt = document.getElementById('tooltip');
+                    tt.textContent = `(${xv.toFixed(3)}, ${yv.toFixed(3)})`;
+                    tt.style.display = 'block';
+                    tt.style.left = (ev.clientX+15)+'px';
+                    tt.style.top = (ev.clientY-30)+'px';
+                }
+            };
+            
+            canvas.onmouseleave = () => document.getElementById('tooltip').style.display = 'none';
+        }
+        
+        function showError(msg) {
+            const eb = document.getElementById('errorBox');
+            eb.textContent = '⚠️ ' + msg;
+            eb.className = 'error-box show';
+            setTimeout(() => eb.className = 'error-box', 4000);
+        }
+        
+        function clearAll() {
+            ['a','b','c','d','e'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('resultBox').className = 'result-box';
+            document.getElementById('resultBox').innerHTML = '';
+            const ctx = document.getElementById('graphCanvas').getContext('2d');
+            ctx.clearRect(0, 0, 700, 550);
+        }
+        
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && document.activeElement.tagName === 'INPUT') {
+                e.preventDefault();
+                solveAndGraph();
+            }
+        });
+        
+        window.onload = () => solveAndGraph();
+    </script>
+</body>
+</html>
